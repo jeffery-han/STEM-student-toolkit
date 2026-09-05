@@ -1,0 +1,3 @@
+[submodule "packs/quiz-test-prep"]
+	path = packs/quiz-test-prep
+	url = https://github.com/jeffery-han/course-assessment-kit.git
