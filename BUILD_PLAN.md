@@ -1,6 +1,8 @@
 # Build plan
 
-Status of decisions below: all settled via interview on 2026-09-06. This file is meant to be executed by a future Claude Code session with no memory of that conversation — it should not need to ask clarifying questions to proceed.
+Implementation status (2026-09-06): local v1 implemented and verified. The self-study repository is at `.local/self-study-kit/` with local commit `9de0eec`; it is intentionally excluded from umbrella tracking until its remote is available. Remote creation, publication, and self-study submodule wiring remain pending; do not mark those complete based on local tests.
+
+Decisions below were settled via interview and the implementation handoff. Scope remains notes distillation only.
 
 ## 1. Shared course-folder convention (applies to every pack)
 
@@ -21,12 +23,12 @@ Every course a student works in has one root folder (name is cosmetic — no scr
 
 Path-only change, no contract changes (`AGENTS.md` in that repo says preserve the JSON contracts, provenance labels, offline HTML behavior, and deterministic scoring — do not touch those).
 
-- [ ] Change every place the CLI/skill currently writes to top-level `assessment/` so it writes to `output/quiz-test-prep/` instead. This includes `source-index.json`, `evidence-report.md`, `question-bank.json`, `quiz.html`, `attempt.json`, `weakness-log.json` — same file names, same schemas, new parent path.
-- [ ] Update `skills/course-assessment/scripts/assessment_cli.py` default paths accordingly (the `init` command's default output dir, and any place `assessment/` is hardcoded).
-- [ ] Update the "Suggested course layout" section of `packs/quiz-test-prep/README.md` to show `output/quiz-test-prep/` instead of a top-level `assessment/` folder, and to show `resources/` per the convention in §1.
-- [ ] Update `skills/course-assessment/references/workflow.md` step 1 and step 4 wording ("Write `assessment/source-index.json`" etc.) to the new path.
-- [ ] Re-run `python3 -m unittest discover -s tests -v` and rebuild `examples/sample-bank.json` output to confirm nothing else assumes the old path.
-- [ ] This is a change to an independent repo with its own GitHub remote — commit there separately, then update the submodule pointer in `STEM-student-toolkit`.
+- [x] Change documented output paths to `output/quiz-test-prep/`. This includes `source-index.json`, `evidence-report.md`, `question-bank.json`, `quiz.html`, `attempt.json`, `weakness-log.json` — same file names, same schemas, new parent path.
+- [x] Inspected CLI: there are no hardcoded old paths or default output directories. Retain explicit directory/output arguments; no CLI change needed.
+- [x] Update the "Suggested course layout" section of `packs/quiz-test-prep/README.md` to show `output/quiz-test-prep/` instead of a top-level `assessment/` folder, and to show `resources/` per the convention in §1.
+- [x] Update `skills/course-assessment/references/workflow.md` step 1 and step 4 wording ("Write `assessment/source-index.json`" etc.) to the new path.
+- [x] Re-run `python3 -m unittest discover -s tests -v` and rebuild `examples/sample-bank.json` output to confirm nothing else assumes the old path.
+- [x] Commit the path migration in the independent quiz repository and record its new submodule pointer in the umbrella commit. Publication is separate and has not been performed.
 
 ## 3. New pack: self-study-kit
 
@@ -48,6 +50,7 @@ Per-section schema:
 
 ```json
 {
+  "course": "non-empty course name",
   "sections": [
     {
       "topic": "string — stable topic name",
@@ -78,10 +81,10 @@ Provenance rule (reuses `packs/quiz-test-prep/skills/course-assessment/reference
 ### 3.4 CLI (`skills/self-study/scripts/self_study_cli.py`), dependency-free stdlib only
 
 - `init <output-dir> --course "<name>"` — scaffolds the output folder, then calls `configure` automatically if no config exists yet.
-- `configure` — re-runnable at any time. Reads/writes `output/self-studying/config.json`. Walks through whatever settings currently exist in the schema (today: just `format`). Do not pre-build a menu of speculative future settings; add prompts one at a time as new settings are actually decided (e.g. a future weakness-log-integration on/off toggle would slot in the same way).
+- `configure [output-dir]` — re-runnable at any time; defaults to `output/self-studying/` from the current course directory. Reads/writes `output/self-studying/config.json`. Walks through whatever settings currently exist in the schema (today: just `format`). Do not pre-build a menu of speculative future settings; add prompts one at a time as new settings are actually decided (e.g. a future weakness-log-integration on/off toggle would slot in the same way).
   - `config.json` v1 schema: `{"format": "md" | "html"}`, default `"md"`.
 - `validate-bank <notes-bank.json>` — checks structural completeness: every section has a `topic`, `content`, and `summary`; every example/exercise has a `provenance` value from the allowed set; every `historical`/`adapted` item has a non-empty `source_locator`.
-- `build <notes-bank.json> --mode beginner|review|both` — renders from the validated bank, in the format recorded in `config.json`:
+- `build <notes-bank.json> --mode beginner|review|both [--force]` (default mode: `both`) — renders from the validated bank, in the format recorded in `config.json`:
   - `beginner-notes.md` (or `.html`): per section, `content` + `examples` (each visibly labeled with its provenance) + `exercises` (each visibly labeled) at the end of the section.
   - `review-page.md` (or `.html`): per section, `summary` only. No examples, no exercises.
   - Both files render from the same `notes-bank.json` — never author them separately, so they can't drift apart.
@@ -106,7 +109,7 @@ self-study-kit/
 │   ├── SKILL.md
 │   ├── references/
 │   │   ├── schema.md       # notes-bank.json contract
-│   │   ├── provenance.md   # can likely just point at course-assessment-kit's, or restate the same rules
+│   │   ├── provenance.md   # complete standalone source rules
 │   │   └── workflow.md     # inventory -> author notes-bank.json -> validate -> build
 │   ├── scripts/self_study_cli.py
 │   └── assets/ (any HTML render template, if needed for the html format)
@@ -130,3 +133,21 @@ Update the pack table row in `STEM-student-toolkit/README.md`: flip "Self-studyi
 - Study-plan generation (syllabus → time-boxed schedule) — needs a deadline/calendar model. Future pack or future version of self-study-kit.
 - Course Registration pack — not scoped at all yet, still "Planned" only.
 - Projects pack — not scoped at all yet, still "Planned" only.
+
+## 5. Verified implementation and remaining handoff
+
+- [x] Independent `self-study-kit` local repository: MIT license, contributor instructions, skill, standalone source rules, schema/workflow references, synthetic source and sample bank, stdlib CLI, and unittest coverage.
+- [x] Validation: non-empty course/topic/content/summary and item text; integer order (not bool); example/exercise arrays; valid provenance and historical/adapted locators. Empty sections are allowed for initialization. Stable sorting retains array order for ties.
+- [x] Initialization preserves existing content, config defaults to Markdown non-interactively, and configure prompts only for format. Missing config means Markdown; malformed config errors clearly. Output directory is the bank's parent.
+- [x] Beginner/review/both modes work in Markdown and HTML. Beginner shows all item labels/locators; review contains topic and summary only plus course title. Original Markdown prose is preserved.
+- [x] All target conflicts are checked before any write. `--force` replaces existing generated files; identical shared HTML assets are reused. Hand annotations do not merge into the bank. Output directories/symlinks at file targets are rejected.
+- [x] HTML provides the documented basic subset, escapes bank text, skips math in code, and bundles pinned KaTeX 0.18.6 JS/CSS/fonts/license via relative paths. Four math delimiters are supported; unsupported formulas remain visible. See the pack's `assets/THIRD_PARTY.md` for official URLs and archive hash.
+- [x] Weakness-log integration remains agent-side authoring guidance, optional and uncertainty-aware, without a new parser contract.
+- [x] Quiz: 4 existing tests passed; sample bank validated and sample HTML rebuilt; old output examples absent from package documentation. CLI, JSON contracts, scoring, and templates unchanged.
+- [x] Self-study: 9 unittest methods passed, including both formats/all modes, config, validation, ordering, provenance, preservation, conflict preflight, force, escaped HTML, code/math, and template-token preservation. Skill frontmatter validation passed.
+- [x] Chrome: inspected Chinese, four math delimiters, source labels, and code. A reload with DevTools Offline reported `offline=true`, viewport 375, no document horizontal overflow, 8 rendered formulas/2 display formulas, loaded fonts, 0 math nodes in code, 0 injected script/image elements, and `STEM_XSS` undefined. Also inspected unsupported-command red text and literal malformed input. These are local-browser checks, not a published-site test.
+- [ ] User creates the empty `self-study-kit` remote and supplies its URL. No repository or credentials were created on the user's behalf.
+- [ ] Publish the reviewed local commits (quiz and self-study) and verify the remote refs. The umbrella currently has no configured remote in this checkout; select its actual remote before publishing.
+- [ ] Add the remote-backed self-study submodule at `packs/self-studying`; verify a fresh recursive checkout and repeat package tests/builds there. Only then mark its README row Active and link the actual remote.
+
+After the user creates the remote, the continuation is: attach that URL to `.local/self-study-kit`, publish its existing commit, add it as the `packs/self-studying` submodule, verify the remote-backed checkout, then commit the umbrella wiring/status update. Keep the original local repository until the remote and submodule are verified. Do not use a local-only submodule URL as a substitute for publication.
