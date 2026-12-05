@@ -1,6 +1,6 @@
 # Build plan
 
-Implementation status (2026-09-06): local v1 implemented and verified. The self-study repository is at `.local/self-study-kit/` with local commit `9de0eec`; it is intentionally excluded from umbrella tracking until its remote is available. Remote creation, publication, and self-study submodule wiring remain pending; do not mark those complete based on local tests.
+Implementation status (2026-12-05): all packs published and wired in as submodules; see §6. Original status (2026-09-06): local v1 implemented and verified. The self-study repository is at `.local/self-study-kit/` with local commit `9de0eec`; it is intentionally excluded from umbrella tracking until its remote is available. Remote creation, publication, and self-study submodule wiring remain pending; do not mark those complete based on local tests.
 
 Decisions below were settled via interview and the implementation handoff. Scope remains notes distillation only.
 
@@ -146,8 +146,18 @@ Update the pack table row in `STEM-student-toolkit/README.md`: flip "Self-studyi
 - [x] Quiz: 4 existing tests passed; sample bank validated and sample HTML rebuilt; old output examples absent from package documentation. CLI, JSON contracts, scoring, and templates unchanged.
 - [x] Self-study: 9 unittest methods passed, including both formats/all modes, config, validation, ordering, provenance, preservation, conflict preflight, force, escaped HTML, code/math, and template-token preservation. Skill frontmatter validation passed.
 - [x] Chrome: inspected Chinese, four math delimiters, source labels, and code. A reload with DevTools Offline reported `offline=true`, viewport 375, no document horizontal overflow, 8 rendered formulas/2 display formulas, loaded fonts, 0 math nodes in code, 0 injected script/image elements, and `STEM_XSS` undefined. Also inspected unsupported-command red text and literal malformed input. These are local-browser checks, not a published-site test.
-- [ ] User creates the empty `self-study-kit` remote and supplies its URL. No repository or credentials were created on the user's behalf.
-- [ ] Publish the reviewed local commits (quiz and self-study) and verify the remote refs. The umbrella currently has no configured remote in this checkout; select its actual remote before publishing.
-- [ ] Add the remote-backed self-study submodule at `packs/self-studying`; verify a fresh recursive checkout and repeat package tests/builds there. Only then mark its README row Active and link the actual remote.
+- [x] User creates the empty `self-study-kit` remote and supplies its URL. No repository or credentials were created on the user's behalf.
+- [x] Publish the reviewed local commits (quiz and self-study) and verify the remote refs. The umbrella currently has no configured remote in this checkout; select its actual remote before publishing.
+- [x] Add the remote-backed self-study submodule at `packs/self-studying`; verify a fresh recursive checkout and repeat package tests/builds there. Only then mark its README row Active and link the actual remote.
+
+## 6. Status 2026-12-05: sync with the course workspace
+
+The learner's course workspace has since standardised on the `quiz-prep` mock-first loop (`quizzes/<assessment>/` per assessment); `course-assessment` and `self-study` are used only when named. `quiz-prep` and `rednote` live in the standalone `quiz-prep-skills` repository, kept in step with the workspace's `docs/quiz-prep.md` and `docs/html-lessons.md` (rules up to 2026-12-02 ported in its commit `703347a`).
+
+- [x] **Broken fresh clone** (fixed: `3fd125d` pushed): the umbrella records quiz submodule commit `3fd125d`, which is not on the `course-assessment-kit` remote. Push it (or `git submodule update --init` fails for everyone).
+- [x] Create the `quiz-prep-skills` remote, push, add it as submodule `packs/quiz-prep`, verify a recursive clone, link it in the README and mark it Active.
+- [x] Self-study published (`489bc7c`, adds interactive lesson-page rules) and wired in at `packs/self-studying`.
+- [ ] Marketplace listing (Agensi.io offer, 2026-12-05: non-exclusive, free to list): list only published packs; `quiz-prep` + `rednote` first.
+- Course Registration: the workspace now does S2 planning by hand in `programme/` (curriculum, timetable, exam clashes, RedNote reviews). Candidate for the next pack once that process repeats; still not scoped.
 
 After the user creates the remote, the continuation is: attach that URL to `.local/self-study-kit`, publish its existing commit, add it as the `packs/self-studying` submodule, verify the remote-backed checkout, then commit the umbrella wiring/status update. Keep the original local repository until the remote and submodule are verified. Do not use a local-only submodule URL as a substitute for publication.

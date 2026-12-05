@@ -6,18 +6,17 @@ A collection of Claude Code / Codex skill packs and templates for university stu
 
 | Pack | Status | Repo |
 |---|---|---|
-| Quiz / Test-prep | Active | [course-assessment-kit](https://github.com/jeffery-han/course-assessment-kit) — build source-grounded practice exams from course materials and past papers |
+| Quiz / Test-prep | Active | [quiz-prep-skills](https://github.com/jeffery-han/quiz-prep-skills) — `quiz-prep` (mock-first loop: sources → past-paper intel → light primer → answer-free cold mock → grading → retrain every mistake) and `rednote` (小红书 exam recollections, labelled unofficial). This is the workflow used day to day. |
+| Quiz / Test-prep (question bank) | Active | [course-assessment-kit](https://github.com/jeffery-han/course-assessment-kit) — JSON question bank, validator and offline quiz builder; use when a structured bank is wanted |
 | Course Registration | Planned | — prereq checking, bidding/timetable planning |
-| Self-studying | Local v1 ready; remote pending | `self-study-kit` — source-grounded beginner notes and review pages, Markdown or offline HTML with formulas |
+| Self-studying | Active | [self-study-kit](https://github.com/jeffery-han/self-study-kit) — source-grounded beginner notes and review pages, Markdown or offline HTML with formulas |
 | Projects | Planned | — assignment/project tracking, proposal and report scaffolding |
 
 ## Using a pack
 
 Each pack keeps its own install instructions in its README (clone + symlink into `~/.claude/skills`, or the Codex `$skill-installer`). See `packs/<name>/README.md`.
 
-The self-study pack is currently an independent local repository at `.local/self-study-kit/`; it is not included in a fresh clone of this umbrella repository yet. See `BUILD_PLAN.md` for verified work and the remote/submodule handoff. Its README provides installation from the local checkout. Self-studying will be marked Active only after its remote and submodule checkout are verified.
-
-Course inputs belong in `resources/`; generated files belong in `output/quiz-test-prep/` or `output/self-studying/`. Folder names are organizing hints, not proof of source provenance. Existing course files are not moved automatically.
+Course inputs belong in `resources/`. `quiz-prep` writes one folder per assessment under `quizzes/<assessment>/`; the question-bank and self-study kits write to `output/quiz-test-prep/` and `output/self-studying/`. Folder names are organizing hints, not proof of source provenance. Existing course files are not moved automatically.
 
 ## Clone with submodules
 
